@@ -9,14 +9,12 @@
  *
  * @copyright    XOOPS Project (https://xoops.org)
  * @license      http://www.fsf.org/copyleft/gpl.html GNU public license
- * @package
  * @since        2.5.0
- * @author
- * @version      $Id $
  **/
 require_once dirname(dirname(dirname(__DIR__))) . '/include/cp_header.php';
 
-xoops_loadLanguage('main', $xoopsModule->getVar('dirname'));
+$mod_dir = $xoopsModule->getVar('dirname');
+xoops_loadLanguage('main', $mod_dir);
 
 if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
     require_once XOOPS_ROOT_PATH . '/class/template.php';
@@ -25,7 +23,12 @@ if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
 
 xoops_cp_header();
 
-// Define Stylesheet and JScript
-$xoTheme->addStylesheet(XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');
-//$xoTheme->addScript("browse.php?Frameworks/jquery/jquery.js");
-//$xoTheme->addScript("browse.php?modules/" . $xoopsModule->getVar("dirname") . "/js/admin.js");
+// Define Stylesheet
+$bs        = (int) ($_SESSION['bootstrap'] ?? 5);
+$adm_css_v = @filemtime(XOOPS_ROOT_PATH . "/modules/{$mod_dir}/css/admin.css") ?: 1;
+if (isset($xoTheme) && is_object($xoTheme)) {
+    if (file_exists(XOOPS_ROOT_PATH . "/modules/tadtools/css/xoops_adm{$bs}.css")) {
+        $xoTheme->addStylesheet(XOOPS_URL . "/modules/tadtools/css/xoops_adm{$bs}.css");
+    }
+    $xoTheme->addStylesheet(XOOPS_URL . "/modules/{$mod_dir}/css/admin.css?v={$adm_css_v}");
+}

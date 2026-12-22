@@ -1,87 +1,90 @@
-<{if (! $data.kind ) }>
-  <h3>你還沒有建立報名表！</h3>
+<div class="container-fluid py-2">
+  <{if empty($data.kind)}>
+    <div class="alert alert-secondary" role="status">
+      <h2 class="h4 mb-0">您還沒有建立報名表！</h2>
+    </div>
   <{else}>
-    <h3>管理報名表</h3>
-    <{/if}>
-    <{assign var="i" value=1 }>
-        <{foreach key=key item=sign from=$data.kind }>
-          <{if ($sign.cando) }>
-            <div class="row " oid="<{$sign.id}>">
-          <{else }>
-            <div class="row" oid="<{$sign.id}>">
-         <{/if}>
+    <h2 class="h4 mb-3">管理報名表</h2>
+    <{assign var="i" value=1}>
+    <{foreach key=key item=sign from=$data.kind}>
+      <div class="card mb-3" data-oid="<{$sign.id|intval}>">
+        <div class="card-body">
+          <div class="row g-3 align-items-start">
+            <div class="col-12 col-lg-5">
+              <div class="alert alert-info text-dark mb-2 py-2">
+                <span class="badge bg-primary text-white me-1"><{$i}></span>
+                <strong><{$sign.title|escape:'html'}></strong>
+                <{if empty($sign.cando)}>
+                  <span class="badge bg-dark text-white ms-1">已截止</span>
+                <{/if}>
+              </div>
+              <div class="ps-2"><{$sign.doc|escape:'html'|nl2br}></div>
+            </div>
 
-                    <div class="col-5">
-                      <div class="alert alert-info">
-                        <span class="badge badge-info bg-info">
-                          <{$i++}>
-                        </span>
-                        <{$sign.title}>
-                      </div>
-                      <div class="offset-md-1">
-                        <{$sign.doc|nl2br}>
-                      </div>
-                  </div>
-                <div class='col-6'>
-                    <span class="col-1">
-                      <{$sign.admin}>
-                    </span>
-                    <span class="col-3">
-                      <span class="btn btn-primary edit"  oid="<{$sign.id}>">編修</span>
-                      <a class="btn btn-success" href="export.php?mid=<{$sign.id}>" title="匯出 EXCEL 檔">匯出</a>
-                    </span>
-                    <{if ($system_admin)}>
-                      <span class="col-2">
-                        <a class="btn btn-danger" onclick='return confirm("確定要刪除報名表?")' href="main.php?del_id=<{$sign.id}>">刪除</a>
-                        <a class="btn btn-warning" onclick='return confirm("確定要清空報名資料?")' href="main.php?clear_id=<{$sign.id}>">清空</a>
+            <div class="col-12 col-lg-7">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge bg-light text-dark border">承辦：<{$sign.admin|escape:'html'}></span>
+
+                <a class="btn btn-primary btn-sm" href="add_kind.php?do=edit&amp;id=<{$sign.id|intval}>">編修</a>
+                <a class="btn btn-success btn-sm" href="export.php?mid=<{$sign.id|intval}>" title="匯出 EXCEL 檔">匯出</a>
+
+                <{if !empty($system_admin)}>
+                  <form action="main.php" method="post" class="d-inline" onsubmit="return confirm('確定要刪除「<{$sign.title|escape:'javascript'}>」報名表？');">
+                    <{$XOOPS_TOKEN|default:''}>
+                    <input type="hidden" name="op" value="del">
+                    <input type="hidden" name="kind_id" value="<{$sign.id|intval}>">
+                    <button type="submit" class="btn btn-danger btn-sm">刪除</button>
+                  </form>
+
+                  <form action="main.php" method="post" class="d-inline" onsubmit="return confirm('確定要清空「<{$sign.title|escape:'javascript'}>」的報名資料？');">
+                    <{$XOOPS_TOKEN|default:''}>
+                    <input type="hidden" name="op" value="clear">
+                    <input type="hidden" name="kind_id" value="<{$sign.id|intval}>">
+                    <button type="submit" class="btn btn-warning text-dark btn-sm">清空</button>
+                  </form>
+                <{/if}>
+
+                <button type="button" class="btn btn-outline-secondary btn-sm show-status" data-target="status_<{$sign.id|intval}>" aria-expanded="false" aria-controls="status_<{$sign.id|intval}>" title="點選查看各班填報情形">
+                  <i class="fa fa-users" aria-hidden="true"></i>
+                  已填：<{$data.class_sum[$sign.id]|default:0|intval}> 班
+                </button>
+              </div>
+
+              <div class="row g-2 mt-2 d-none" id="status_<{$sign.id|intval}>">
+                <{foreach key=class_id item=input_sum from=$data.input_sum[$sign.id]|default:[]}>
+                  <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                    <{if !empty($input_sum)}>
+                      <span class="d-inline-block">
+                        <{$data.class_list_c[$class_id]|default:$class_id|escape:'html'}>
+                        <span class="badge bg-success text-white"><{$input_sum|escape:'html'}></span>
                       </span>
-                      <{/if}>
-
-                        <span class="col-1 show" data_ref="status_<{$sign.id}>" title='點選查看各班填報情形'><i class="fa fa-users" aria-hidden="true"></i>已填:
-                          <{$data.class_sum[$sign.id]}>
-                        </span>
-                        <div class="row" id="status_<{$sign.id}>" style="display:none">
-
-                          <{foreach key=class_id item=input_sum from=$data.input_sum[$sign.id] }>
-                            <{if $input_sum }>
-                              <div class="col-2">
-                                <span>
-                                  <{$data.class_list_c[$class_id]}>
-                                    <span class="badge bg-success badge-success">
-                                      <{$input_sum}>
-                                  </span>
-                                </span>
-                              </div>
-                            <{else}>
-                                <div class="col-2">
-                                  <span>
-                                    <{$data.class_list_c[$class_id]}>
-                                  </span>
-                                </div>
-                            <{/if}>
-                         <{/foreach}>
-
-                        </div>
-                    </div>
-                </div>
-                <hr />
+                    <{else}>
+                      <span class="text-muted">
+                        <{$data.class_list_c[$class_id]|default:$class_id|escape:'html'}>
+                      </span>
+                    <{/if}>
+                  </div>
                 <{/foreach}>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <{assign var="i" value=$i+1}>
+    <{/foreach}>
+  <{/if}>
+</div>
 
-                  <script>
-                    //編修
-                    $(document).on("click", ".edit", function() {
-
-                      var oid = $(this).attr("oid");
-                      //	alert(oid) ;
-                      //轉址
-                      var url = "add_kind.php?do=edit&id=" + oid;
-                      $(location).attr('href', url);
-
-                    });
-
-                    // show
-                    $(document).on("click", ".show", function() {
-                      var div_id = $(this).attr("data_ref");
-                      $('#' + div_id).toggle();
-                    });
-                  </script>
+<script>
+  (function($) {
+    'use strict';
+    $(document).on('click', '.show-status', function() {
+      var btn = $(this);
+      var targetId = btn.data('target');
+      var panel = $('#' + targetId);
+      var isHidden = panel.hasClass('d-none');
+      panel.toggleClass('d-none', !isHidden);
+      btn.attr('aria-expanded', isHidden ? 'true' : 'false');
+    });
+  })(jQuery);
+</script>

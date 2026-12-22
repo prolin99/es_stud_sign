@@ -1,10 +1,12 @@
-<ul class="list-group">
+<{if !empty($block)}>
+  <ul class="list-group">
     <{foreach from=$block item=action}>
-        <li class="list-group-item">
-            <span class="badge badge-info bg-info">報名</span>
-            <span>
-                <a href="<{$xoops_url}>/modules/es_stud_sign/index.php?id=<{$action.id}>"><{$action.title}></a>
-            </span>
-        </li>
+      <li class="list-group-item d-flex align-items-center gap-2">
+        <span class="badge bg-info text-dark">報名</span>
+        <a href="<{$xoops_url}>/modules/es_stud_sign/index.php?id=<{$action.id|intval}>"><{$action.title|escape:'html'}></a>
+      </li>
     <{/foreach}>
-</ul>
+  </ul>
+<{else}>
+  <p class="text-muted small mb-0">目前沒有進行中的報名項目。</p>
+<{/if}>

@@ -16,17 +16,15 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 defined('XOOPS_ROOT_PATH') || die('Restricted access.');
 
 /**
- * Class 物件名稱CorePreload
+ * Class Es_stud_signCorePreload
  */
 class Es_stud_signCorePreload extends XoopsPreloadItem
 {
-    // to add PSR-4 autoloader
-
     /**
-     * @param $args
+     * @param mixed $args
      */
     public static function eventCoreIncludeCommonEnd($args)
     {
-        require __DIR__ . '/autoloader.php';
+        require_once __DIR__ . '/autoloader.php';
     }
 }

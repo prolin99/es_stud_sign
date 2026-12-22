@@ -5,108 +5,128 @@
 // $Id:$
 // ------------------------------------------------------------------------- //
 
+use Xmf\Request;
+use XoopsModules\Tadtools\Utility;
+
 /*-----------引入檔案區--------------*/
-//樣版
-//bootstrap 3 header.php 要換，要 function 引入 tadtools
-//include_once "header_admin.php";
-
 $xoopsOption['template_main'] = 'esss_adm_manager_tpl.html';
-include_once 'header.php';
-include_once '../function.php';
-/*-----------function區--------------*/
+require_once __DIR__ . '/header.php';
+require_once dirname(__DIR__) . '/function.php';
 
-
-
-//取得參數
-
+/*-----------初始化變數--------------*/
+$message = '';
+$data    = [];
 
 /*-----------執行動作判斷區----------*/
-//匯入更新
-if ($_POST['do_key']) {
-    import_data() ;
+if ('POST' === ($_SERVER['REQUEST_METHOD'] ?? '') && '' !== Request::getString('do_key', '', 'POST')) {
+    Utility::xoops_security_check();
+    $message = import_data();
 }
 
-//匯入判別
-function import_data(){
-	if ($_FILES['userdata']['name'] ) {
+/**
+ * 匯入班級填報人 XLSX 檔
+ *
+ * @return string
+ */
+function import_data(): string
+{
+    if (empty($_FILES['userdata']) || !isset($_FILES['userdata']['error'])) {
+        return '請選擇要上傳的 XLSX 檔案。';
+    }
 
-		$file_up = XOOPS_ROOT_PATH."/uploads/" .$_FILES['userdata']['name'] ;
-		copy($_FILES['userdata']['tmp_name'] , $file_up );
-		$main="開始匯入" . $file_up .'<br>';
+    if (UPLOAD_ERR_OK !== (int) $_FILES['userdata']['error']) {
+        return '檔案上傳失敗，請重新嘗試。';
+    }
 
-		//副檔名
-		$file_array= preg_split('/[.]/', $_FILES['userdata']['name'] ) ;
-		$ext= strtoupper(array_pop($file_array)) ;
+    $tmp_name  = (string) ($_FILES['userdata']['tmp_name'] ?? '');
+    $orig_name = (string) ($_FILES['userdata']['name'] ?? '');
 
-		if ($ext=='XLSX')
-			import_excel($file_up , 2007) ;
-		//刪除上傳的檔。
-		unlink($file_up)  ;
-	}
+    if ('' === $tmp_name || !is_uploaded_file($tmp_name)) {
+        return '無效的上傳檔案。';
+    }
 
-	return $main;
+    // 嚴格檢查副檔名，禁止任意檔案寫入 uploads 目錄
+    $ext = strtolower(pathinfo($orig_name, PATHINFO_EXTENSION));
+    if ('xlsx' !== $ext) {
+        return '僅接受 .xlsx 格式的 Excel 檔案。';
+    }
 
+    // 複製至安全隨機暫存檔，並於匯入完成後確保刪除
+    $safe_tmp = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'esss_mgr_' . bin2hex(random_bytes(8)) . '.xlsx';
+    if (!move_uploaded_file($tmp_name, $safe_tmp)) {
+        return '無法處理上傳檔案。';
+    }
+
+    try {
+        return import_excel($safe_tmp);
+    } catch (\Throwable $e) {
+        return '匯入過程發生錯誤：' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+    } finally {
+        if (file_exists($safe_tmp)) {
+            @unlink($safe_tmp);
+        }
+    }
 }
 
-//excel 格式
-function import_excel($file_up,$ver=2007) {
-    global $xoopsDB,$c_year ,$xoopsTpl ,$message ;
+/**
+ * 解析 XLSX 並同步至 sign_manager 資料表
+ *
+ * @param string $file_up
+ * @return string
+ */
+function import_excel(string $file_up): string
+{
+    global $xoopsDB;
 
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php';
+    require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
 
+    $reader     = \PHPExcel_IOFactory::createReader('Excel2007');
+    $PHPExcel   = $reader->load($file_up);
+    $sheet      = $PHPExcel->getSheet(0);
+    $highestRow = (int) $sheet->getHighestRow();
 
-	//清空學資料庫
-	$sql= "TRUNCATE TABLE   " . $xoopsDB->prefix("sign_manager")  ;
-	$result = $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'],3, $xoopsDB->error());
+    // 先解析所有資料列，確認可正常讀取後再清空重建
+    $rows_to_insert = [];
+    for ($row = 2; $row <= $highestRow; ++$row) {
+        $class_id   = trim((string) $sheet->getCellByColumnAndRow(0, $row)->getCalculatedValue());
+        $user_email = trim((string) $sheet->getCellByColumnAndRow(1, $row)->getCalculatedValue());
+        $user_name  = trim((string) $sheet->getCellByColumnAndRow(2, $row)->getCalculatedValue());
 
+        if ('' !== $class_id && '' !== $user_email) {
+            $rows_to_insert[] = [$class_id, $user_email, $user_name];
+        }
+    }
 
+    // 清空資料表
+    $sql = 'TRUNCATE TABLE `' . $xoopsDB->prefix('sign_manager') . '`';
+    $xoopsDB->queryF($sql) or redirect_header($_SERVER['PHP_SELF'], 3, $xoopsDB->error());
 
-	include_once '../../tadtools/PHPExcel/IOFactory.php';
+    $update_ok_num = 0;
+    $insert_sql    = 'INSERT INTO `' . $xoopsDB->prefix('sign_manager') . '` (`class_id`, `user_email`, `user_name`) VALUES (?, ?, ?)';
+    foreach ($rows_to_insert as $item) {
+        Utility::query($insert_sql, 'sss', [$item[0], $item[1], $item[2]]);
+        ++$update_ok_num;
+    }
 
-	$reader = PHPExcel_IOFactory::createReader('Excel2007');
-
-	$PHPExcel = $reader->load( $file_up ); // 檔案名稱
-	$sheet = $PHPExcel->getSheet(0); // 讀取第一個工作表(編號從 0 開始)
-	$highestRow = $sheet->getHighestRow(); // 取得總列數
-
-	// 一次讀取一列
-	for ($row = 2; $row <= $highestRow; $row++) {
-		$v=array();
-		//讀取一列中的每一格
-		for ($col = 0; $col <= 2; $col++) {
-			$val =  $sheet->getCellByColumnAndRow($col, $row)->getCalculatedValue();
-            if (!get_magic_quotes_runtime()) {
-                $v[$col]=trim(addSlashes($val));
-            } else {
-                $v[$col]= trim($val) ;
-            }
-		}
-
-		if ($v[0]){
-           $sql=  "INSERT INTO " . $xoopsDB->prefix("sign_manager") .
-    			           "  (`id`, `class_id`, `user_email`, `user_name` )
-    			            VALUES ('0' , '{$v[0]}' , '{$v[1]}' , '{$v[2]}'  )  " ;
-
-			$result = $xoopsDB->query($sql)  or      $message .= "語法錯誤：$sql <br/>" ;
-			 //echo $sql ."<br>" ;
-			 $update_ok_num ++ ;
-		}
-	}
-
-
+    return "匯入完成，共同步 {$update_ok_num} 筆班級填報人資料。";
 }
 
-$sql=  " SELECT * FROM " . $xoopsDB->prefix("sign_manager") . " order by class_id , user_email  "  ;
-$result = $xoopsDB->query($sql) or redirect_header($_SERVER['PHP_SELF'],3, $xoopsDB->error());
-while($row=$xoopsDB->fetchArray($result)){
-	$r= array() ;
-	 $r['class_id']= $row['class_id'] ;
-	 $r['user_email']= $row['user_email'] ;
-	 $r['user_name']= $row['user_name'] ;
-	 $data[]=$r ;
+$sql    = 'SELECT `class_id`, `user_email`, `user_name` FROM `' . $xoopsDB->prefix('sign_manager') . '` ORDER BY `class_id`, `user_email`';
+$result = Utility::query($sql);
+if ($result) {
+    while ($row = $xoopsDB->fetchArray($result)) {
+        $data[] = [
+            'class_id'   => (string) ($row['class_id'] ?? ''),
+            'user_email' => (string) ($row['user_email'] ?? ''),
+            'user_name'  => (string) ($row['user_name'] ?? ''),
+        ];
+    }
 }
 
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('data', $data);
 $xoopsTpl->assign('message', $message);
+$xoopsTpl->assign('XOOPS_TOKEN', $GLOBALS['xoopsSecurity']->getTokenHTML());
 
-include_once 'footer.php';
+require_once __DIR__ . '/footer.php';

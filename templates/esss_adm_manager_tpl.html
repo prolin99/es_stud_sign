@@ -1,26 +1,63 @@
-<h1>班級填報人管理</h1>
-<p>除導級導師外的填報人，才需要建置資料，以 EMAIL 做判斷依據。同一班可指定多人填報權。</p>
-</br>
-<div>
-<a href='manager_sample.xlsx' target='_blank' class='btn btn-info'>下載 EXCEL 範例匯入格式檔</a><br/>
+<div class="container-fluid py-2">
+  <h2 class="h4 mb-2">班級填報人管理</h2>
+  <p class="mb-3">除班級導師外的填報人，才需要建置資料，以 Email 做判斷依據。同一班可指定多人填報權。</p>
+
+  <{if !empty($message)}>
+    <div class="alert alert-info text-dark" role="status"><{$message}></div>
+  <{/if}>
+
+  <div class="mb-4">
+    <a href="manager_sample.xlsx" target="_blank" rel="noopener noreferrer" class="btn btn-info text-dark">
+      下載 EXCEL 範例匯入格式檔（另開視窗）
+    </a>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <h3 class="h5 card-title mb-3">匯入班級填報人名冊</h3>
+      <form action="manager.php" enctype="multipart/form-data" method="post">
+        <{$XOOPS_TOKEN|default:''}>
+        <fieldset>
+          <legend class="visually-hidden">上傳班級填報人 XLSX 檔案</legend>
+          <div class="mb-3">
+            <label for="userdata" class="form-label fw-bold">上傳 XLSX（Excel 2007 以上）檔案：</label>
+            <input type="file" id="userdata" name="userdata" accept=".xlsx" class="form-control" required>
+            <div class="form-text text-danger">注意：同步匯入前，原有填報人名冊資料庫會先全部清除！</div>
+          </div>
+          <input type="hidden" name="op" value="import">
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" name="do_key" value="update" class="btn btn-primary" onclick="return confirm('確定要同步匯入並覆蓋現有名冊？');">同步匯入</button>
+            <a class="btn btn-success" href="export_manager.php">匯出班級填報人 EXCEL</a>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  </div>
+
+  <h3 class="h5 mb-3">目前班級填報人名冊</h3>
+  <{if empty($data)}>
+    <div class="alert alert-secondary" role="status">目前尚無額外班級填報人資料。</div>
+  <{else}>
+    <div class="table-responsive">
+      <table class="table table-striped table-hover table-bordered align-middle">
+        <caption class="visually-hidden">目前班級填報人名冊列表</caption>
+        <thead class="table-light">
+          <tr>
+            <th scope="col">班級代號</th>
+            <th scope="col">Email</th>
+            <th scope="col">姓名</th>
+          </tr>
+        </thead>
+        <tbody>
+          <{foreach key=key item=list from=$data}>
+            <tr>
+              <td><{$list.class_id|escape:'html'}></td>
+              <td><{$list.user_email|escape:'html'}></td>
+              <td><{$list.user_name|escape:'html'}></td>
+            </tr>
+          <{/foreach}>
+        </tbody>
+      </table>
+    </div>
+  <{/if}>
 </div>
-
-<h3>匯入班級填報人名冊</h3>
-<form action ="manager.php" enctype='multipart/form-data' method=post >
-       <fieldset>
-       <label>上傳  XLSX (excel2007)檔案:</label>
-       <input type=file name=userdata accept=".xlsx">
-       <input type='hidden' name='op' value='import'> <br /> <br />
-       <button type='submit'  name='do_key' value='update'  class='btn btn-primary'>同步</button>(名冊資料庫會先全部清除！)
-       <a class="btn btn-success"  href="export_manager.php" >匯出班級填報人 EXCEL </a>
-
-       </fieldset>
-</form>
-
-<h3>目前班級填報人名冊</h3>
-<table>
-    <tr><th>班級代號</th><th>email</th><th>姓名</th></tr>
-<{foreach  key=key item=list   from= $data }>
-<tr><td><{$list.class_id}></td><td><{$list.user_email}></td><td><{$list.user_name}></td></tr>
-<{/foreach}>
-</table>
