@@ -7,7 +7,7 @@
     <h2 class="h4 mb-3">管理報名表</h2>
     <{assign var="i" value=1}>
     <{foreach key=key item=sign from=$data.kind}>
-      <div class="card mb-3" data-oid="<{$sign.id|intval}>">
+      <div class="card mb-3" data-oid="<{$sign.id|string_format:'%d'}>">
         <div class="card-body">
           <div class="row g-3 align-items-start">
             <div class="col-12 col-lg-5">
@@ -25,32 +25,32 @@
               <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                 <span class="badge bg-light text-dark border">承辦：<{$sign.admin|escape:'html'}></span>
 
-                <a class="btn btn-primary btn-sm" href="add_kind.php?do=edit&amp;id=<{$sign.id|intval}>">編修</a>
-                <a class="btn btn-success btn-sm" href="export.php?mid=<{$sign.id|intval}>" title="匯出 EXCEL 檔">匯出</a>
+                <a class="btn btn-primary btn-sm" href="add_kind.php?do=edit&amp;id=<{$sign.id|string_format:'%d'}>">編修</a>
+                <a class="btn btn-success btn-sm" href="export.php?mid=<{$sign.id|string_format:'%d'}>" title="匯出 EXCEL 檔">匯出</a>
 
                 <{if !empty($system_admin)}>
                   <form action="main.php" method="post" class="d-inline" onsubmit="return confirm('確定要刪除「<{$sign.title|escape:'javascript'}>」報名表？');">
                     <{$XOOPS_TOKEN|default:''}>
                     <input type="hidden" name="op" value="del">
-                    <input type="hidden" name="kind_id" value="<{$sign.id|intval}>">
+                    <input type="hidden" name="kind_id" value="<{$sign.id|string_format:'%d'}>">
                     <button type="submit" class="btn btn-danger btn-sm">刪除</button>
                   </form>
 
                   <form action="main.php" method="post" class="d-inline" onsubmit="return confirm('確定要清空「<{$sign.title|escape:'javascript'}>」的報名資料？');">
                     <{$XOOPS_TOKEN|default:''}>
                     <input type="hidden" name="op" value="clear">
-                    <input type="hidden" name="kind_id" value="<{$sign.id|intval}>">
+                    <input type="hidden" name="kind_id" value="<{$sign.id|string_format:'%d'}>">
                     <button type="submit" class="btn btn-warning text-dark btn-sm">清空</button>
                   </form>
                 <{/if}>
 
-                <button type="button" class="btn btn-outline-secondary btn-sm show-status" data-target="status_<{$sign.id|intval}>" aria-expanded="false" aria-controls="status_<{$sign.id|intval}>" title="點選查看各班填報情形">
+                <button type="button" class="btn btn-outline-secondary btn-sm show-status" data-target="status_<{$sign.id|string_format:'%d'}>" aria-expanded="false" aria-controls="status_<{$sign.id|string_format:'%d'}>" title="點選查看各班填報情形">
                   <i class="fa fa-users" aria-hidden="true"></i>
-                  已填：<{$data.class_sum[$sign.id]|default:0|intval}> 班
+                  已填：<{$data.class_sum[$sign.id]|default:0|string_format:'%d'}> 班
                 </button>
               </div>
 
-              <div class="row g-2 mt-2 d-none" id="status_<{$sign.id|intval}>">
+              <div class="row g-2 mt-2 d-none" id="status_<{$sign.id|string_format:'%d'}>">
                 <{foreach key=class_id item=input_sum from=$data.input_sum[$sign.id]|default:[]}>
                   <div class="col-6 col-sm-4 col-md-3 col-xl-2">
                     <{if !empty($input_sum)}>

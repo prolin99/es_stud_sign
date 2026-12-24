@@ -5,7 +5,7 @@
     <{assign var="i" value=1}>
 
     <{if !empty($data.admin)}>
-      <form action="index.php?id=<{$sign.id|intval}>" method="post" class="mb-3">
+      <form action="index.php?id=<{$sign.id|string_format:'%d'}>" method="post" class="mb-3">
         <div class="row g-2 align-items-center">
           <div class="col-auto">
             <label for="admin_class_id" class="col-form-label fw-bold">班級：</label>
@@ -63,7 +63,7 @@
         <div class="row g-2 mb-2 fw-bold d-none d-md-flex" aria-hidden="true">
           <div class="col-md-4"><span class="badge bg-info text-dark w-100 py-2">順序. 座號 / 姓名</span></div>
           <{foreach key=fk item=fi from=$sign.field_input}>
-            <div class="col-md-<{$fi[3]|intval}>"><span class="badge bg-info text-dark w-100 py-2"><{$fi[1]|escape:'html'}></span></div>
+            <div class="col-md-<{$fi[3]|string_format:'%d'}>"><span class="badge bg-info text-dark w-100 py-2"><{$fi[1]|escape:'html'}></span></div>
           <{/foreach}>
           <div class="col-md-4"><span class="badge bg-info text-dark w-100 py-2">匯出資料欄</span></div>
         </div>
@@ -85,7 +85,7 @@
               <{/if}>
 
               <{if $fi[2] == 'd'}>
-                <div class="col-12 col-md-<{$fi[3]|intval}>">
+                <div class="col-12 col-md-<{$fi[3]|string_format:'%d'}>">
                   <input class="form-control self_input" data-dmode="<{$fi[2]|escape:'html'}>" name="in_<{$fi[0]|escape:'html'}>[<{$i}>]" type="date" aria-label="正取第 <{$i}> 順位 <{$fi[1]|escape:'html'}>" title="<{$fi[1]|escape:'html'}>" value="<{$field_val|escape:'html'}>">
                 </div>
               <{elseif $fi[2] == 'o'}>
@@ -93,7 +93,7 @@
                 <{if $cur_name != ''}>
                   <{assign var="my_selected" value=$cur_row[$bar]|default:0}>
                 <{/if}>
-                <div class="col-12 col-md-<{$fi[3]|intval}>">
+                <div class="col-12 col-md-<{$fi[3]|string_format:'%d'}>">
                   <select name="in_<{$fi[0]|escape:'html'}>[<{$i}>]" class="form-select form-control self_input" aria-label="正取第 <{$i}> 順位 <{$fi[1]|escape:'html'}>">
                     <{foreach key=opt_k item=opt_v from=$fi[5]}>
                       <option value="<{$opt_k|escape:'html'}>" <{if $opt_k == $my_selected}>selected<{/if}>><{$opt_v|escape:'html'}></option>
@@ -101,7 +101,7 @@
                   </select>
                 </div>
               <{else}>
-                <div class="col-12 col-md-<{$fi[3]|intval}>">
+                <div class="col-12 col-md-<{$fi[3]|string_format:'%d'}>">
                   <input class="form-control self_input" data-dmode="<{$fi[2]|escape:'html'}>" name="in_<{$fi[0]|escape:'html'}>[<{$i}>]" type="<{if $fi[2] == 'n'}>number<{else}>text<{/if}>" aria-label="正取第 <{$i}> 順位 <{$fi[1]|escape:'html'}>" title="<{$fi[1]|escape:'html'}>" placeholder="<{$fi[1]|escape:'html'}>" value="<{$field_val|escape:'html'}>">
                 </div>
               <{/if}>
@@ -134,7 +134,7 @@
                 <{/if}>
 
                 <{if $fi[2] == 'd'}>
-                  <div class="col-12 col-md-<{$fi[3]|intval}>">
+                  <div class="col-12 col-md-<{$fi[3]|string_format:'%d'}>">
                     <input class="form-control self_input" data-dmode="<{$fi[2]|escape:'html'}>" name="in_<{$fi[0]|escape:'html'}>[<{$i}>]" type="date" aria-label="備取第 <{$i}> 順位 <{$fi[1]|escape:'html'}>" title="<{$fi[1]|escape:'html'}>" value="<{$field_val|escape:'html'}>">
                   </div>
                 <{elseif $fi[2] == 'o'}>
@@ -142,7 +142,7 @@
                   <{if $cur_name != ''}>
                     <{assign var="my_selected" value=$cur_row[$bar]|default:0}>
                   <{/if}>
-                  <div class="col-12 col-md-<{$fi[3]|intval}>">
+                  <div class="col-12 col-md-<{$fi[3]|string_format:'%d'}>">
                     <select name="in_<{$fi[0]|escape:'html'}>[<{$i}>]" class="form-select form-control self_input" aria-label="備取第 <{$i}> 順位 <{$fi[1]|escape:'html'}>">
                       <{foreach key=opt_k item=opt_v from=$fi[5]}>
                         <option value="<{$opt_k|escape:'html'}>" <{if $opt_k == $my_selected}>selected<{/if}>><{$opt_v|escape:'html'}></option>
@@ -150,7 +150,7 @@
                     </select>
                   </div>
                 <{else}>
-                  <div class="col-12 col-md-<{$fi[3]|intval}>">
+                  <div class="col-12 col-md-<{$fi[3]|string_format:'%d'}>">
                     <input class="form-control self_input" data-dmode="<{$fi[2]|escape:'html'}>" name="in_<{$fi[0]|escape:'html'}>[<{$i}>]" type="<{if $fi[2] == 'n'}>number<{else}>text<{/if}>" aria-label="備取第 <{$i}> 順位 <{$fi[1]|escape:'html'}>" title="<{$fi[1]|escape:'html'}>" placeholder="<{$fi[1]|escape:'html'}>" value="<{$field_val|escape:'html'}>">
                   </div>
                 <{/if}>
@@ -165,7 +165,7 @@
         <{/if}>
 
         <input type="hidden" name="now_class" value="<{$data.sel_class|escape:'html'}>">
-        <input type="hidden" name="now_kind" value="<{$sign.id|intval}>">
+        <input type="hidden" name="now_kind" value="<{$sign.id|string_format:'%d'}>">
 
         <div class="mt-4 d-flex flex-wrap gap-2">
           <button type="submit" class="btn btn-success" name="ADD" value="add">報名完成</button>
@@ -313,9 +313,9 @@
               <{if !empty($sign.cando)}>
                 <{if !empty($sign.need)}>
                   <{if !empty($sign.inputed)}>
-                    <a class="btn btn-info text-dark w-100" href="index.php?id=<{$sign.id|intval}>" title="已填寫過，再次修正！">修改</a>
+                    <a class="btn btn-info text-dark w-100" href="index.php?id=<{$sign.id|string_format:'%d'}>" title="已填寫過，再次修正！">修改</a>
                   <{else}>
-                    <a class="btn btn-success w-100" href="index.php?id=<{$sign.id|intval}>" title="第一次輸入！">報名</a>
+                    <a class="btn btn-success w-100" href="index.php?id=<{$sign.id|string_format:'%d'}>" title="第一次輸入！">報名</a>
                   <{/if}>
                 <{else}>
                   <span class="badge bg-secondary text-white d-inline-block w-100 py-2" title="所在的年級無需填報">無需填報</span>
@@ -327,7 +327,7 @@
 
             <div class="col-12 col-md-5">
               <div class="alert alert-info text-dark mb-2 py-2">
-                <span class="badge bg-primary text-white me-1"><{$sign.id|intval}></span>
+                <span class="badge bg-primary text-white me-1"><{$sign.id|string_format:'%d'}></span>
                 <strong><{$sign.title|escape:'html'}></strong>
               </div>
               <div class="ps-2"><{$sign.doc|escape:'html'|nl2br}></div>
@@ -340,7 +340,7 @@
 
             <div class="col-6 col-md-3">
               <{if $sign.d_days > 0}>
-                <span class="badge bg-info text-dark mb-1">還有 <{$sign.d_days|intval}> 天</span>
+                <span class="badge bg-info text-dark mb-1">還有 <{$sign.d_days|string_format:'%d'}> 天</span>
                 <div class="small">填報年級：<{$sign.input_classY|escape:'html'}></div>
               <{else}>
                 <span class="badge bg-secondary text-white">已截止</span>

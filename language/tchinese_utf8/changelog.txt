@@ -21,6 +21,11 @@
 
 【更新說明】
 =================================================
+2.2.0 版 (2026-12-24)
+    1. 修正部分網站更新模組錯誤：於 include/onUpdate.php 補上 class/Update.php 防呆載入。
+    2. 修正語系檔重複定義常數警告：移除 language/tchinese_utf8/admin.php 重複定義的 _TAD_NEED_TADTOOLS。
+    3. 修正 Smarty 4/5 棄用警告：將樣板中的 |intval 改為 Smarty 內建修飾子
+
 2.1.0 版 (2026-12-22)
     1. 支援 XOOPS 2.7 與 PHP 8.3：
        - 改用 Xmf\Request 取得表單與網址參數，補齊變數初始化，修正 PHP 8.3 未定義鍵值與函式相容性問題。

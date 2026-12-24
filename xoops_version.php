@@ -9,7 +9,7 @@ $modversion = [];
 
 //---基本設定---//
 $modversion['name']        = '班級報名'; //模組名稱
-$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.1.0-Stable' : '2.1';
+$modversion['version']     = (isset($_SESSION['xoops_version']) && $_SESSION['xoops_version'] >= 20511) ? '2.2.0-Stable' : '2.2';
 $modversion['author']      = 'prolin(prolin@tn.edu.tw)'; //模組作者
 $modversion['description'] = '以班級為單位報名'; //模組說明
 $modversion['credits']     = 'prolin'; //模組授權者

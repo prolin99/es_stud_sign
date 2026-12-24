@@ -3,7 +3,7 @@
     <{foreach from=$block item=action}>
       <li class="list-group-item d-flex align-items-center gap-2">
         <span class="badge bg-info text-dark">報名</span>
-        <a href="<{$xoops_url}>/modules/es_stud_sign/index.php?id=<{$action.id|intval}>"><{$action.title|escape:'html'}></a>
+        <a href="<{$xoops_url}>/modules/es_stud_sign/index.php?id=<{$action.id|string_format:'%d'}>"><{$action.title|escape:'html'}></a>
       </li>
     <{/foreach}>
   </ul>
